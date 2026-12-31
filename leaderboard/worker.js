@@ -4,9 +4,11 @@
 //   /data/leaderboard.json  this month's top 10 from the Rainbet affiliate API (5 min cache)
 //   /data/history.json      top 3 of the last 3 finished months (6 h cache)
 //   /data/live.json         whether Ace Prodigy is live on Kick (1 min cache)
+//   /overlay                OBS browser-source overlay (see overlay.html)
 // Secrets: RAINBET_API_KEY (required); KICK_CLIENT_ID + KICK_CLIENT_SECRET (optional, official Kick API).
 // Usernames are masked here, before anything leaves the Worker.
 import PAGE from './index.html';
+import OVERLAY from './overlay.html';
 import FONT from './inter.woff2';
 import OG from './og.jpg';
 
@@ -168,13 +170,15 @@ export default {
     if (route) return (await cachedJson(url.origin, url.pathname, route[0], ctx, () => route[1](env))).res;
 
     switch (url.pathname) {
+      case '/overlay':
+        return new Response(OVERLAY, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
       case '/inter.woff2':
         return new Response(FONT, { headers: { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*' } });
       case '/og.jpg':
       case '/og.png':
         return new Response(OG, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
       case '/robots.txt':
-        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\nDisallow: /overlay\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
       case '/sitemap.xml':
         return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc><lastmod>${ymd(new Date())}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>\n`,
           { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });

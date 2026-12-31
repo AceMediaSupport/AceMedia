@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ace Prodigy OBS overlay</title>
+<meta name="robots" content="noindex">
+<!--
+  OBS Browser Source, 1920 x 1080. Scenes:
+    /overlay                    gameplay layout (transparent game + webcam holes)
+    /overlay?scene=starting     Starting Soon   (add &min=10 for a 10-minute countdown)
+    /overlay?scene=brb          Be Right Back
+    /overlay?scene=ending       Thanks for watching
+  Add &preview to fill the holes with placeholders (for checking the layout in a browser).
+-->
+<style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(/inter.woff2) format("woff2")}
+:root{
+  --bg:#0b0f1e;--panel:rgba(16,21,42,.92);--panel2:#1b2240;--line:#2a3360;
+  --ink:#f3f5ff;--mute:#a3abcc;--dim:#858eb3;
+  --blue:#4c7dff;--violet:#8a5cff;--green:#22d38a;--kick:#53fc18;--disc:#8c97ff;
+  --gold:#f7c948;--silver:#c8d2e8;--bronze:#e0955a;
+  --grad:linear-gradient(135deg,var(--blue),var(--violet));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;position:relative}
+[hidden]{display:none!important}
+.abs{position:absolute}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+
+/* ---------- background with transparent holes for game + cam ---------- */
+.bgwall{position:absolute;inset:0;background-color:#090c19;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23ffffff' fill-opacity='.035' font-family='Arial' font-weight='900'%3E%3Ctext x='18' y='52' font-size='40' transform='rotate(-15 38 40)'%3E%E2%99%A0%3C/text%3E%3Ctext x='98' y='132' font-size='40' transform='rotate(-15 118 120)'%3E%E2%99%A6%3C/text%3E%3Ctext x='92' y='46' font-size='22' transform='rotate(-15 104 40)'%3EA%3C/text%3E%3Ctext x='22' y='130' font-size='22' transform='rotate(-15 34 124)'%3EA%3C/text%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(900px 600px at 70% 0,rgba(76,125,255,.12),transparent 70%),radial-gradient(800px 600px at 0 100%,rgba(138,92,255,.10),transparent 70%);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3Cpath fill-rule='evenodd' d='M0 0H1920V1080H0ZM30 16H1370A14 14 0 0 1 1384 30V898A14 14 0 0 1 1370 912H30A14 14 0 0 1 16 898V30A14 14 0 0 1 30 16ZM1414 16H1890A14 14 0 0 1 1904 30V342A14 14 0 0 1 1890 356H1414A14 14 0 0 1 1400 342V30A14 14 0 0 1 1414 16Z'/%3E%3C/svg%3E") 0 0/1920px 1080px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3Cpath fill-rule='evenodd' d='M0 0H1920V1080H0ZM30 16H1370A14 14 0 0 1 1384 30V898A14 14 0 0 1 1370 912H30A14 14 0 0 1 16 898V30A14 14 0 0 1 30 16ZM1414 16H1890A14 14 0 0 1 1904 30V342A14 14 0 0 1 1890 356H1414A14 14 0 0 1 1400 342V30A14 14 0 0 1 1414 16Z'/%3E%3C/svg%3E") 0 0/1920px 1080px no-repeat}
+
+/* ---------- frames ---------- */
+.frame{position:absolute;border-radius:14px;pointer-events:none;border:3px solid #2f3866;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 30px rgba(76,125,255,.18),inset 0 0 0 1px rgba(255,255,255,.04)}
+.frame::after{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:linear-gradient(90deg,transparent 0 35%,var(--blue) 45%,var(--violet) 55%,transparent 65% 100%);background-size:300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:runner 7s linear infinite}
+.preview .hole{position:absolute;display:grid;place-items:center;border-radius:14px;font-size:42px;font-weight:900;color:rgba(255,255,255,.18);letter-spacing:.1em;
+  background:repeating-linear-gradient(45deg,#1a1f38 0 22px,#151a30 22px 44px)}
+
+.panel{background:linear-gradient(180deg,#151b33,#10152a);border:3px solid #2f3866;border-radius:14px;overflow:hidden}
+
+/* ---------- stat bar under the cam ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px}
+.stat{display:flex;align-items:center;gap:14px;padding:0 14px;border-radius:9px;background:#0d1124}
+.stat .i{display:grid;place-items:center;width:46px;height:46px;border-radius:9px;flex:none}
+.stat .i svg{width:26px;height:26px}
+.stat .i.red{background:#e5243b}.stat .i.green{background:var(--green)}.stat .i.gold{background:var(--gold);color:#1a1300}.stat .i.blue{background:var(--grad)}
+.stat b{display:block;font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.stat small{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--dim);margin-bottom:3px}
+
+/* ---------- leaderboard panel ---------- */
+.lb{display:flex;flex-direction:column}
+.lb-head{position:relative;padding:20px 24px 16px;background:linear-gradient(180deg,rgba(76,125,255,.18),transparent)}
+.lb-head .dot{position:absolute;top:22px;right:22px;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 2s infinite}
+.lb-head .k{font-size:14px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+.lb-head h2{font-size:38px;font-weight:900;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.lb-head h2 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ends{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-weight:700;color:var(--mute)}
+.ends b{color:var(--ink);font-weight:800}
+.rows{flex:1;display:flex;flex-direction:column;padding:2px 14px}
+.r{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 8px;border-top:1px solid var(--line)}
+.r:first-child{border-top:0}
+.rk{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--panel2);font-weight:900;font-size:16px;color:var(--mute)}
+.rk.g{background:var(--gold);color:#1a1300}.rk.s{background:var(--silver);color:#111}.rk.b{background:var(--bronze);color:#1a0d00}
+.nm{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm.none{color:var(--dim);font-weight:600}
+.wg{display:block;font-size:14px;font-weight:700;color:var(--green)}
+.pz{font-size:20px;font-weight:900}
+.pz.none{color:var(--dim);font-size:16px;font-weight:600}
+.lb-foot{padding:14px 24px;border-top:1px solid var(--line);font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.lb-foot span{color:var(--mute);font-weight:600;font-size:15px}
+.r.enter{animation:slideIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+
+/* ---------- animated bottom cards ---------- */
+.card{position:absolute;display:flex;border-radius:14px;overflow:hidden;border:3px solid #3a4475;background:linear-gradient(180deg,#232b4d,#171d38);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:26%;transform:skewX(-20deg);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);animation:sweep 7s ease-in-out var(--sd,0s) infinite}
+.logo{flex:none;width:150px;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,82% 100%,0 100%);background:linear-gradient(135deg,#2c3a78,#1c2350);padding-right:22px}
+.logo .wm{font-size:27px;font-weight:900;font-style:italic;letter-spacing:-.02em;transform:skewX(-6deg)}
+.logo .wm i{font-style:normal;color:var(--blue)}
+.logo.kick{background:linear-gradient(135deg,#1f5a0f,#123b08)}.logo.kick .wm{color:var(--kick);font-style:normal}
+.logo.disc{background:linear-gradient(135deg,#4049c9,#2a318f)}.logo.disc .wm{font-style:normal}
+.msgs{position:relative;flex:1}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 18px 0 8px;text-align:center}
+.msg.center{padding:0 22px}
+.msg .l{overflow:hidden}
+.msg .l>span{display:block;translate:0 110%;transition:translate .6s cubic-bezier(.2,.8,.2,1)}
+.msg .l:nth-child(2)>span{transition-delay:.12s}
+.msg.on .l>span{translate:0 0}
+.msg.out .l>span{translate:0 -110%;transition-duration:.45s;transition-delay:0s}
+.big{font-size:52px;font-weight:900;letter-spacing:-.025em;line-height:1.02}
+.big.blue{background:linear-gradient(90deg,#fff,#b9c9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big.sm{font-size:40px}
+.big.xs{font-size:27px;letter-spacing:-.01em;white-space:nowrap}
+.cap{font-size:17px;font-weight:900;letter-spacing:.12em;color:var(--mute);margin-top:6px}
+.two{font-size:26px;font-weight:900;letter-spacing:.01em;line-height:1.18;text-transform:uppercase}
+.green{color:var(--green)}.kickc{color:var(--kick)}.discc{color:#aab3ff}
+
+/* ---------- shared: code card + socials (used on full-screen scenes) ---------- */
+.code{display:flex;flex-direction:column;justify-content:center;padding:26px 32px;background:var(--grad);border:0;position:relative}
+.code::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:sweep 5s ease-in-out infinite}
+.code .k{font-size:18px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.8)}
+.code .c{font-size:76px;font-weight:900;letter-spacing:-.03em;line-height:1;margin:6px 0 14px;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+.code .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.boost{padding:8px 14px;border-radius:10px;background:#fff;color:#2a2f6e;font-size:20px;font-weight:900}
+.code .on{font-size:19px;font-weight:700;color:rgba(255,255,255,.9)}
+.code .on b{font-weight:900;letter-spacing:.06em}
+.socials{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px 20px}
+.so{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;text-align:left}
+.so small{display:block;font-size:13px;font-weight:700;color:var(--dim);letter-spacing:.08em}
+.ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;font-weight:900;font-size:22px}
+.ic.k{background:var(--kick);color:#0b1a05}.ic.d{background:#5865f2;color:#fff;font-size:19px}.ic.a{background:#fff;color:var(--bg);font-size:18px}
+
+/* ---------- full-screen scenes ---------- */
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(900px 520px at 50% 18%,rgba(76,125,255,.25),transparent 70%),radial-gradient(700px 500px at 90% 100%,rgba(138,92,255,.18),transparent 70%),var(--bg)}
+.suits span{position:absolute;font-size:var(--s);color:rgba(255,255,255,.04);animation:float var(--d) ease-in-out var(--dl) infinite}
+.scene .brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:900}
+.scene .brand .ace{display:grid;place-items:center;width:46px;height:58px;border-radius:9px;background:#fff;color:var(--bg);font-size:22px}
+.scene .brand span{color:var(--blue)}
+.scene h1{font-size:150px;font-weight:900;letter-spacing:-.045em;line-height:.95;margin:34px 0 10px}
+.scene h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--violet),#5fa8ff,var(--blue));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 8s linear infinite}
+.scene .sub{font-size:30px;font-weight:600;color:var(--mute)}
+.timer{font-size:84px;font-weight:900;margin-top:18px;letter-spacing:-.02em}
+.scene-row{display:flex;gap:24px;margin-top:54px;align-items:stretch}
+.scene-row .code{width:560px;border-radius:18px;text-align:left}
+.scene-row .code .c{font-size:64px}
+.podium{width:620px;padding:22px 26px;text-align:left}
+.podium .k{font-size:16px;font-weight:800;letter-spacing:.12em;color:var(--mute)}
+.podium .ends{margin:2px 0 8px}
+.scene .socials{flex-direction:row;gap:44px;margin-top:40px;padding:0}
+
+@keyframes border{to{background-position:200% 200%}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sweep{0%,60%{left:-40%}100%{left:130%}}
+@keyframes slideIn{from{opacity:0;translate:30px 0}to{opacity:1;translate:0 0}}
+@keyframes hue{to{background-position:300% 0}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-30px) rotate(8deg)}}
+</style>
+</head>
+<body>
+
+<!-- ===== Gameplay layout ===== -->
+<div id="main" hidden>
+  <div class="bgwall"></div>
+  <div class="hole" style="left:16px;top:16px;width:1368px;height:896px">GAME</div>
+  <div class="hole" style="left:1400px;top:16px;width:504px;height:340px">CAM</div>
+  <div class="frame" style="left:16px;top:16px;width:1368px;height:896px"></div>
+  <div class="frame" style="left:1400px;top:16px;width:504px;height:340px;--sd:2s"></div>
+
+  <div class="abs panel stats" style="left:1400px;top:370px;width:504px;height:86px" id="stats"></div>
+
+  <div class="abs panel lb" style="left:1400px;top:470px;width:504px;height:594px" id="lbpanel">
+    <div class="lb-head">
+      <span class="dot"></span>
+      <div class="k">RAINBET LEADERBOARD</div>
+      <h2><span>$600</span> Monthly</h2>
+      <div class="ends">Ends in <b data-ends>--</b></div>
+    </div>
+    <div class="rows" data-rows="8"></div>
+    <div class="lb-foot">acerewards.net <span>Code AceProdigy</span></div>
+  </div>
+
+  <div class="card" style="left:16px;top:928px;width:445px;height:136px;--sd:0s">
+    <div class="logo"><span class="wm">RAIN<i>BET</i></span></div>
+    <div class="msgs" data-cycle>
+      <div class="msg"><div class="l"><span class="big blue">+10%</span></div><div class="l"><span class="cap">DEPOSIT BOOST</span></div></div>
+      <div class="msg"><div class="l"><span class="big sm">AceProdigy</span></div><div class="l"><span class="cap">USE CODE</span></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="left:477px;top:928px;width:445px;height:136px;--sd:2.3s">
+    <div class="logo"><span class="wm">RAIN<i>BET</i></span></div>
+    <div class="msgs" data-cycle data-offset="2000">
+      <div class="msg"><div class="l"><span class="big blue">$600</span></div><div class="l"><span class="cap">MONTHLY LEADERBOARD</span></div></div>
+      <div class="msg"><div class="l"><span class="big xs">$300 · $200 · $100</span></div><div class="l"><span class="cap">TOP 3 GET PAID</span></div></div>
+      <div class="msg"><div class="l"><span class="big sm">acerewards.net</span></div><div class="l"><span class="cap">LIVE STANDINGS</span></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="left:938px;top:928px;width:446px;height:136px;--sd:4.6s">
+    <div class="msgs" data-cycle data-offset="4000">
+      <div class="msg center"><div class="l"><span class="two">Join the Discord</span></div><div class="l"><span class="two">for exclusive rewards</span></div></div>
+      <div class="msg center"><div class="l"><span class="two discc">discord.gg/</span></div><div class="l"><span class="two discc" style="text-transform:none">b6HUQrEbUn</span></div></div>
+      <div class="msg center"><div class="l"><span class="two kickc">Follow on Kick</span></div><div class="l"><span class="two" style="text-transform:none">kick.com/AceProdigy</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Full-screen scenes ===== -->
+<div id="scene" class="scene" hidden>
+  <div class="suits" aria-hidden="true">
+    <span style="left:6%;top:14%;--s:150px;--d:15s;--dl:0s">♠</span>
+    <span style="left:86%;top:10%;--s:120px;--d:12s;--dl:-3s;color:rgba(138,92,255,.08)">♦</span>
+    <span style="left:10%;top:72%;--s:110px;--d:13s;--dl:-6s;color:rgba(76,125,255,.08)">♣</span>
+    <span style="left:88%;top:66%;--s:160px;--d:17s;--dl:-2s">♥</span>
+    <span style="left:50%;top:4%;--s:70px;--d:11s;--dl:-5s;color:rgba(247,201,72,.06)">♠</span>
+  </div>
+  <div class="brand"><span class="ace">A♠</span>ACE <span>PRODIGY</span></div>
+  <h1 id="scene-title"></h1>
+  <div class="sub" id="scene-sub"></div>
+  <div class="timer" id="scene-timer" hidden></div>
+  <div class="scene-row">
+    <div class="panel code">
+      <div class="k">USE CODE</div>
+      <div class="c">AceProdigy</div>
+      <div class="row"><span class="boost">+10% DEPOSIT BOOST</span><span class="on">on <b>RAINBET</b></span></div>
+    </div>
+    <div class="panel podium">
+      <div class="k">$600 MONTHLY LEADERBOARD · ACEREWARDS.NET</div>
+      <div class="ends">Ends in <b data-ends>--</b></div>
+      <div class="rows" data-rows="3" style="padding:0"></div>
+    </div>
+  </div>
+  <div class="socials">
+    <div class="so"><span class="ic k">K</span><div><small>KICK</small>kick.com/AceProdigy</div></div>
+    <div class="so"><span class="ic d">DC</span><div><small>DISCORD</small>discord.gg/b6HUQrEbUn</div></div>
+    <div class="so"><span class="ic a">A♠</span><div><small>LEADERBOARD</small>acerewards.net</div></div>
+  </div>
+</div>
+
+<script>
+{
+const q = new URLSearchParams(location.search);
+const scene = q.get('scene') || 'main';
+const PRIZES = [300, 200, 100];
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+if (q.has('preview')) document.body.classList.add('preview');
+else document.querySelectorAll('.hole').forEach((h) => h.remove());
+
+const SCENES = {
+  starting: ['Starting <em>Soon</em>', 'Grab a drink. Use code AceProdigy while you wait.'],
+  brb: ['Be Right <em>Back</em>', 'Don\'t go anywhere. Check the leaderboard at acerewards.net'],
+  ending: ['Thanks for <em>Watching</em>', 'Join the Discord for giveaways and see you next stream'],
+};
+if (SCENES[scene]) {
+  $('#scene').hidden = false;
+  $('#scene-title').innerHTML = SCENES[scene][0];
+  $('#scene-sub').textContent = SCENES[scene][1];
+  const min = Number(q.get('min'));
+  if (scene === 'starting' && min > 0) {
+    const end = Date.now() + min * 60000, el = $('#scene-timer');
+    el.hidden = false;
+    const t = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); el.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Starting now'; };
+    t(); setInterval(t, 1000);
+  }
+} else {
+  $('#main').hidden = false;
+  if (q.get('panel') === 'chat') {
+    // Leave the big panel as an empty framed box for a chat source.
+    $('#lbpanel').innerHTML = '';
+  }
+  document.querySelectorAll('[data-cycle]').forEach((box) => {
+    const msgs = [...box.children];
+    let i = 0;
+    const show = (n) => msgs[n].classList.add('on');
+    setTimeout(() => {
+      show(0);
+      setInterval(() => {
+        const cur = msgs[i];
+        cur.classList.remove('on'); cur.classList.add('out');
+        setTimeout(() => cur.classList.remove('out'), 500);
+        i = (i + 1) % msgs.length;
+        setTimeout(() => show(i), 350);
+      }, 7000);
+    }, 300 + Number(box.dataset.offset || 0));
+  });
+}
+
+// Stat bar: session numbers from the URL (?spent=1500&won=0), else prize pool + time left.
+const ARROW_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg>';
+const ARROW_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="#062a1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l6-6 6 6M6 11l6-6 6 6"/></svg>';
+const TROPHY = '<svg viewBox="0 0 24 24" fill="#1a1300"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5a2 2 0 0 0 1 1.7V8zm12 1.7A2 2 0 0 0 19 8h-1z"/></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const statsEl = $('#stats');
+if (statsEl) {
+  const fmt = (v) => '$' + Number(String(v).replace(/[$,]/g, '') || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  statsEl.innerHTML = q.has('spent') || q.has('won')
+    ? `<div class="stat"><span class="i red">${ARROW_DOWN}</span><div><small>${esc(q.get('spentlabel') || 'SPENT')}</small><b>${fmt(q.get('spent') || 0)}</b></div></div>
+       <div class="stat"><span class="i green">${ARROW_UP}</span><div><small>${esc(q.get('wonlabel') || 'WON')}</small><b>${fmt(q.get('won') || 0)}</b></div></div>`
+    : `<div class="stat"><span class="i gold">${TROPHY}</span><div><small>PRIZE POOL</small><b>$600</b></div></div>
+       <div class="stat"><span class="i blue">${CLOCK}</span><div><small>ENDS IN</small><b data-ends-short>--</b></div></div>`;
+}
+
+let periodEnd = (() => { const n = new Date(); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1); })();
+const ends = () => {
+  let s = Math.max(0, Math.floor((periodEnd - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  const txt = `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+  document.querySelectorAll('[data-ends]').forEach((el) => { el.textContent = txt; });
+  document.querySelectorAll('[data-ends-short]').forEach((el) => { el.textContent = d ? `${d}d ${h}h` : `${h}h ${String(m).padStart(2, '0')}m`; });
+};
+
+const CLS = ['g', 's', 'b'];
+let lastKey = '';
+const render = (entries) => {
+  const key = JSON.stringify(entries.map((e) => [e.username, e.wagered]));
+  const changed = key !== lastKey; lastKey = key;
+  document.querySelectorAll('[data-rows]').forEach((box) => {
+    const n = Number(box.dataset.rows);
+    box.innerHTML = Array.from({ length: n }, (_, i) => {
+      const e = entries[i], prize = PRIZES[i];
+      return `<div class="r ${changed ? 'enter' : ''}" style="--i:${i}">
+        <span class="rk ${CLS[i] || ''}">${i + 1}</span>
+        <span><span class="nm ${e ? '' : 'none'}">${e ? esc(e.username) : 'Open spot'}</span>${e ? `<span class="wg">${money(e.wagered)}</span>` : ''}</span>
+        <span class="pz ${prize ? '' : 'none'}">${prize ? '$' + prize : '—'}</span>
+      </div>`;
+    }).join('');
+  });
+};
+
+const load = async () => {
+  try {
+    const r = await fetch('/data/leaderboard.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.period_end) { const t = Date.parse(d.period_end); if (!isNaN(t)) periodEnd = t; }
+    render((d.entries || []).filter((e) => e && e.username).sort((a, b) => b.wagered - a.wagered));
+  } catch {}
+};
+
+render([]);
+ends(); setInterval(ends, 1000);
+load(); setInterval(load, 60000);
+}
+</script>
+</body>
+</html>

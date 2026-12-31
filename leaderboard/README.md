@@ -15,6 +15,21 @@
 
 Prizes: $300 / $200 / $100, monthly, reset on the 1st at 00:00 UTC. Code: `AceProdigy`.
 
+## OBS overlay
+
+`overlay.html` is served at https://acerewards.net/overlay as a 1920x1080 OBS Browser Source. Its leaderboard updates every minute.
+
+| Scene | URL |
+|---|---|
+| Gameplay layout | `https://acerewards.net/overlay` |
+| Gameplay with session stats | `https://acerewards.net/overlay?spent=1500&won=0` |
+| Big panel left empty for chat | `https://acerewards.net/overlay?panel=chat` |
+| Starting Soon (10 min timer) | `https://acerewards.net/overlay?scene=starting&min=10` |
+| Be Right Back | `https://acerewards.net/overlay?scene=brb` |
+| Ending | `https://acerewards.net/overlay?scene=ending` |
+
+Add `&preview` to see placeholder boxes in a normal browser. In the gameplay layout, put the game capture under the overlay at x 16, y 16, size 1368 x 896, and the webcam at x 1400, y 16, size 504 x 340.
+
 ## Alternative: self-hosting on a server
 
 `update_leaderboard.js` and `install.sh` are a server-based option (cron + nginx) that can also read standings from a Google Sheet or CSV. It isn't used for the live site.
