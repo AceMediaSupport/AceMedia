@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f1e">
+<title>Ace Overlay Control</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(/inter.woff2) format("woff2")}
+:root{--bg:#0b0f1e;--panel:#151b33;--panel2:#1b2240;--line:#2a3360;--ink:#f3f5ff;--mute:#a3abcc;--dim:#858eb3;
+  --blue:#4c7dff;--violet:#8a5cff;--green:#22d38a;--red:#ff4d63;--grad:linear-gradient(135deg,var(--blue),var(--violet))}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+[hidden]{display:none!important}
+h1{font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+h1 .ace{display:grid;place-items:center;width:30px;height:38px;border-radius:6px;background:#fff;color:var(--bg);font-size:14px}
+h1 .st{margin-left:auto;font-size:12px;font-weight:700;color:var(--dim)}
+h1 .st.ok{color:var(--green)}h1 .st.err{color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tot{padding:14px;border-radius:12px;background:var(--panel2)}
+.tot small{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--dim)}
+.tot b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em;margin-top:2px}
+.tot.s b{color:var(--red)}.tot.w b{color:var(--green)}
+.pl{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--panel2);display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.pl b{font-size:22px}.pl b.up{color:var(--green)}.pl b.down{color:var(--red)}
+label{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--mute);margin-bottom:8px}
+.add{display:flex;gap:8px}
+input{flex:1;min-width:0;height:52px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0d1124;color:var(--ink);font:700 20px Inter,sans-serif}
+input:focus{outline:2px solid var(--blue);outline-offset:1px}
+button{height:52px;padding:0 18px;border-radius:12px;border:0;font:800 16px Inter,sans-serif;color:#fff;cursor:pointer}
+button:active{transform:scale(.97)}
+.b-red{background:var(--red)}.b-green{background:var(--green);color:#062a1b}.b-blue{background:var(--grad)}.b-ghost{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chips button{flex:1;height:42px;padding:0 8px;font-size:15px;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:12px;background:#0d1124}
+.seg button{height:44px;background:transparent;color:var(--mute);font-size:14px}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.2s;
+  padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<h1><span class="ace">A♠</span>Overlay Control<span class="st" id="st"></span></h1>
+
+<form class="card" id="login" hidden>
+  <label for="pin">CONTROL PIN</label>
+  <div class="add"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN"><button class="b-blue" type="submit">Unlock</button></div>
+  <div class="note">Only you can change the numbers on stream.</div>
+</form>
+
+<div id="app" hidden>
+  <div class="card">
+    <div class="totals">
+      <div class="tot s"><small>SPENT</small><b id="spent">$0</b></div>
+      <div class="tot w"><small>WON</small><b id="won">$0</b></div>
+    </div>
+    <div class="pl"><span>Profit / loss</span><b id="pl">$0</b></div>
+  </div>
+
+  <div class="card">
+    <label for="addSpent">ADD TO SPENT (deposit / bonus buy)</label>
+    <div class="add"><input id="addSpent" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount"><button class="b-red" data-add="spent">Add</button></div>
+    <div class="chips" data-chips="spent"><button>+100</button><button>+250</button><button>+500</button><button>+1000</button></div>
+  </div>
+
+  <div class="card">
+    <label for="addWon">ADD TO WON (win / withdrawal)</label>
+    <div class="add"><input id="addWon" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount"><button class="b-green" data-add="won">Add</button></div>
+    <div class="chips" data-chips="won"><button>+100</button><button>+250</button><button>+500</button><button>+1000</button></div>
+  </div>
+
+  <div class="card">
+    <label>FIX A TOTAL</label>
+    <div class="add" style="margin-bottom:8px"><input id="setSpent" type="number" inputmode="decimal" min="0" step="any" placeholder="Spent total"><input id="setWon" type="number" inputmode="decimal" min="0" step="any" placeholder="Won total"></div>
+    <div class="row"><button class="b-ghost" id="undo">Undo</button><button class="b-blue" id="save">Save totals</button></div>
+  </div>
+
+  <div class="card">
+    <label>BOXES UNDER WEBCAM SHOW</label>
+    <div class="seg" id="mode"><button data-mode="pl">Spent / Won</button><button data-mode="lb">Prize &amp; timer</button></div>
+    <div class="row" style="margin-top:12px"><button class="b-ghost" id="reset">Reset to $0 (new stream)</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const money = (n) => { const a = Math.abs(Number(n) || 0), f = Number.isInteger(a) ? 0 : 2; return (n < 0 ? '-$' : '$') + a.toLocaleString('en-US', { minimumFractionDigits: f, maximumFractionDigits: f }); };
+let pin = localStorage.getItem('acePin') || '';
+let state = { spent: 0, won: 0, mode: 'pl' };
+const history = [];
+
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 1400); };
+const status = (t, cls) => { $('st').textContent = t; $('st').className = 'st ' + (cls || ''); };
+
+const paint = () => {
+  $('spent').textContent = money(state.spent);
+  $('won').textContent = money(state.won);
+  const pl = state.won - state.spent;
+  $('pl').textContent = (pl > 0 ? '+' : '') + money(pl);
+  $('pl').className = pl > 0 ? 'up' : pl < 0 ? 'down' : '';
+  document.querySelectorAll('#mode button').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.mode));
+};
+
+const save = async (next, msg) => {
+  const prev = { ...state };
+  state = { ...state, ...next };
+  paint();
+  status('Saving…');
+  try {
+    const r = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json', 'x-pin': pin }, body: JSON.stringify(state) });
+    if (r.status === 401) { localStorage.removeItem('acePin'); state = prev; paint(); showLogin('Wrong PIN'); return; }
+    if (!r.ok) throw new Error();
+    state = await r.json();
+    history.push(prev); if (history.length > 30) history.shift();
+    paint(); status('Live on stream', 'ok'); if (msg) toast(msg);
+  } catch {
+    state = prev; paint(); status('Not saved. Check signal', 'err');
+  }
+};
+
+const amount = (v) => { const n = Number(String(v).replace(/[$,\s]/g, '')); return n > 0 ? Math.round(n * 100) / 100 : 0; };
+const add = (key, n) => { if (!n) return; save({ [key]: Math.round((state[key] + n) * 100) / 100 }, `+${money(n)} ${key}`); };
+
+document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+  const input = b.dataset.add === 'spent' ? $('addSpent') : $('addWon');
+  add(b.dataset.add, amount(input.value)); input.value = ''; input.blur();
+}));
+document.querySelectorAll('[data-chips]').forEach((box) => box.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (b) add(box.dataset.chips, amount(b.textContent));
+}));
+$('save').addEventListener('click', () => {
+  const s = $('setSpent').value, w = $('setWon').value;
+  if (s === '' && w === '') return;
+  save({ ...(s !== '' && { spent: amount(s) }), ...(w !== '' && { won: amount(w) }) }, 'Totals saved');
+  $('setSpent').value = $('setWon').value = '';
+});
+$('undo').addEventListener('click', () => { const p = history.pop(); if (p) { save(p, 'Undone'); history.pop(); } });
+$('reset').addEventListener('click', () => { if (confirm('Reset spent and won to $0?')) save({ spent: 0, won: 0 }, 'Reset to $0'); });
+$('mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) save({ mode: b.dataset.mode }, 'Updated'); });
+
+const showLogin = (msg) => { $('app').hidden = true; $('login').hidden = false; status(msg || '', msg ? 'err' : ''); $('pin').focus(); };
+$('login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pin = $('pin').value.trim();
+  const r = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json', 'x-pin': pin }, body: '{"check":true}' }).catch(() => null);
+  if (!r || r.status === 401) return showLogin('Wrong PIN');
+  localStorage.setItem('acePin', pin);
+  start();
+});
+
+const start = async () => {
+  $('login').hidden = true; $('app').hidden = false;
+  try { const r = await fetch('/data/session.json', { cache: 'no-store' }); if (r.ok) state = { ...state, ...(await r.json()) }; } catch {}
+  paint(); status('Live on stream', 'ok');
+};
+pin ? start() : showLogin();
+}
+</script>
+</body>
+</html>

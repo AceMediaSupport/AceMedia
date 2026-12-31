@@ -10,7 +10,7 @@
 - Usernames are masked inside the Worker before anything leaves it.
 - The Rainbet key is the Worker secret `RAINBET_API_KEY`, set in Cloudflare → Workers & Pages → `acerewards-leaderboard` → Settings → Variables and Secrets.
 - Routes `acerewards.net/*` and `www.acerewards.net/*` point to the Worker. www and http redirect to https://acerewards.net.
-- To deploy, upload `worker.js` as the main module, `index.html` as a text module, and `inter.woff2` and `og.jpg` as data modules (`application/octet-stream`).
+- To deploy, upload `worker.js` as the main module, `index.html`, `overlay.html` and `control.html` as text modules, and `inter.woff2` and `og.jpg` as data modules (`application/octet-stream`). Include the binding `{"type":"durable_object_namespace","name":"SESSION","class_name":"SessionStore"}` and keep secrets with `keep_bindings: ["secret_text"]`. The `v1` migration that created `SessionStore` has already run, so don't send it again.
 - Lighthouse (mobile): 100 performance, 100 accessibility, 100 best practices, 100 SEO.
 
 Prizes: $300 / $200 / $100, monthly, reset on the 1st at 00:00 UTC. Code: `AceProdigy`.
@@ -27,6 +27,8 @@ Prizes: $300 / $200 / $100, monthly, reset on the 1st at 00:00 UTC. Code: `AcePr
 | Starting Soon (10 min timer) | `https://acerewards.net/overlay?scene=starting&min=10` |
 | Be Right Back | `https://acerewards.net/overlay?scene=brb` |
 | Ending | `https://acerewards.net/overlay?scene=ending` |
+
+**Spent / Won boxes:** open https://acerewards.net/control on your phone and enter the PIN (the Worker secret `CONTROL_PIN`). Whatever you add there appears under the webcam within about 3 seconds. The same page can switch the boxes to Prize pool / Time left, or reset both to $0 for a new stream.
 
 Add `&preview` to see placeholder boxes in a normal browser. In the gameplay layout, put the game capture under the overlay at x 16, y 16, size 1368 x 896, and the webcam at x 1400, y 16, size 504 x 340.
 

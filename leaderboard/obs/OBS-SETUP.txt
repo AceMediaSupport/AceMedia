@@ -48,10 +48,13 @@ Other scenes: make a scene for each, add one Browser source (1920 x 1080)
 with the Starting Soon, Be Right Back or Ending link from the top.
 
 
+SPENT / WON BOXES (under the webcam)
+------------------------------------
+Ace updates these from his phone at https://acerewards.net/control
+(PIN protected). Nothing to set up in OBS - they update on stream by themselves.
+
 EXTRAS (add to the end of the gameplay link)
 --------------------------------------------
-  Spent / Won boxes under the cam (edit the numbers):
-    https://acerewards.net/overlay?spent=1500&won=0
   Big right panel empty, to put chat there instead of the leaderboard:
     https://acerewards.net/overlay?panel=chat
   Starting Soon with a different timer (example 5 minutes):

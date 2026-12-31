@@ -5,10 +5,13 @@
 //   /data/history.json      top 3 of the last 3 finished months (6 h cache)
 //   /data/live.json         whether Ace Prodigy is live on Kick (1 min cache)
 //   /overlay                OBS browser-source overlay (see overlay.html)
-// Secrets: RAINBET_API_KEY (required); KICK_CLIENT_ID + KICK_CLIENT_SECRET (optional, official Kick API).
+//   /control                phone page to set the stream's Spent / Won boxes (needs CONTROL_PIN)
+//   /data/session.json      current Spent / Won, stored in the SessionStore Durable Object
+// Secrets: RAINBET_API_KEY (required); CONTROL_PIN (for /control); KICK_CLIENT_ID + KICK_CLIENT_SECRET (optional, official Kick API).
 // Usernames are masked here, before anything leaves the Worker.
 import PAGE from './index.html';
 import OVERLAY from './overlay.html';
+import CONTROL from './control.html';
 import FONT from './inter.woff2';
 import OG from './og.jpg';
 
@@ -152,6 +155,40 @@ async function cachedJson(origin, path, ttl, ctx, make) {
   return { text, res };
 }
 
+// ---------- stream session (Spent / Won) ----------
+export class SessionStore {
+  constructor(state) { this.state = state; }
+  async fetch(request) {
+    if (request.method === 'POST') {
+      const data = await request.json();
+      await this.state.storage.put('session', data);
+      return Response.json(data);
+    }
+    return Response.json((await this.state.storage.get('session')) || { spent: 0, won: 0, mode: 'pl', updated_at: null });
+  }
+}
+const sessionStub = (env) => env.SESSION.get(env.SESSION.idFromName('main'));
+const NO_STORE = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*', ...SECURITY };
+
+async function pinOk(env, given) {
+  const a = new TextEncoder().encode(String(given || ''));
+  const b = new TextEncoder().encode(String(env.CONTROL_PIN || ''));
+  return env.CONTROL_PIN && a.byteLength === b.byteLength && crypto.subtle.timingSafeEqual(a, b);
+}
+
+async function saveSession(request, env) {
+  if (!(await pinOk(env, request.headers.get('x-pin')))) {
+    return new Response(JSON.stringify({ error: 'bad pin' }), { status: 401, headers: NO_STORE });
+  }
+  let body;
+  try { body = await request.json(); } catch { body = {}; }
+  if (body.check) return new Response('{"ok":true}', { headers: NO_STORE });
+  const money = (v) => Math.min(1e9, Math.max(0, Math.round((Number(v) || 0) * 100) / 100));
+  const data = { spent: money(body.spent), won: money(body.won), mode: body.mode === 'lb' ? 'lb' : 'pl', updated_at: new Date().toISOString() };
+  const res = await sessionStub(env).fetch('https://session/', { method: 'POST', body: JSON.stringify(data) });
+  return new Response(await res.text(), { headers: NO_STORE });
+}
+
 const ROUTES = {
   '/data/leaderboard.json': [300, standings],
   '/data/history.json': [21600, history],
@@ -170,6 +207,13 @@ export default {
     if (route) return (await cachedJson(url.origin, url.pathname, route[0], ctx, () => route[1](env))).res;
 
     switch (url.pathname) {
+      case '/data/session.json':
+        return new Response(await (await sessionStub(env).fetch('https://session/')).text(), { headers: NO_STORE });
+      case '/api/session':
+        if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+        return saveSession(request, env);
+      case '/control':
+        return new Response(CONTROL, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...SECURITY } });
       case '/overlay':
         return new Response(OVERLAY, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
       case '/inter.woff2':
@@ -178,7 +222,7 @@ export default {
       case '/og.png':
         return new Response(OG, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
       case '/robots.txt':
-        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\nDisallow: /overlay\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\nDisallow: /overlay\nDisallow: /control\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
       case '/sitemap.xml':
         return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc><lastmod>${ymd(new Date())}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>\n`,
           { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });

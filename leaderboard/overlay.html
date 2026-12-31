@@ -48,6 +48,8 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--ink);font-variant-numeri
 .stat{display:flex;align-items:center;gap:14px;padding:0 14px;border-radius:9px;background:#0d1124}
 .stat .i{display:grid;place-items:center;width:46px;height:46px;border-radius:9px;flex:none}
 .stat .i svg{width:26px;height:26px}
+.stat.bump{animation:bump .6s ease-out}
+@keyframes bump{30%{background:#1c2547;box-shadow:0 0 0 2px rgba(255,255,255,.12)}}
 .stat .i.red{background:#e5243b}.stat .i.green{background:var(--green)}.stat .i.gold{background:var(--gold);color:#1a1300}.stat .i.blue{background:var(--grad)}
 .stat b{display:block;font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1}
 .stat small{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--dim);margin-bottom:3px}
@@ -279,13 +281,39 @@ const ARROW_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="#062a1b" stroke-w
 const TROPHY = '<svg viewBox="0 0 24 24" fill="#1a1300"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5a2 2 0 0 0 1 1.7V8zm12 1.7A2 2 0 0 0 19 8h-1z"/></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const statsEl = $('#stats');
+const fmtMoney = (v) => { const n = Number(v || 0), f = Number.isInteger(n) ? 0 : 2; return '$' + n.toLocaleString('en-US', { minimumFractionDigits: f, maximumFractionDigits: f }); };
+const shown = { spent: null, won: null };
+const countTo = (el, key, to) => {
+  const from = shown[key] ?? 0; shown[key] = to;
+  if (from === to) { el.textContent = fmtMoney(to); return; }
+  el.closest('.stat').classList.remove('bump'); void el.offsetWidth; el.closest('.stat').classList.add('bump');
+  const t0 = performance.now(), dur = 900;
+  const step = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmtMoney(Math.round((from + (to - from) * e) * 100) / 100); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+let statMode = null;
+const renderStats = (d) => {
+  if (!statsEl) return;
+  const mode = d.mode === 'lb' ? 'lb' : 'pl';
+  if (mode !== statMode) {
+    statMode = mode; shown.spent = shown.won = null;
+    statsEl.innerHTML = mode === 'pl'
+      ? `<div class="stat"><span class="i red">${ARROW_DOWN}</span><div><small>${esc(q.get('spentlabel') || 'SPENT')}</small><b data-k="spent">$0</b></div></div>
+         <div class="stat"><span class="i green">${ARROW_UP}</span><div><small>${esc(q.get('wonlabel') || 'WON')}</small><b data-k="won">$0</b></div></div>`
+      : `<div class="stat"><span class="i gold">${TROPHY}</span><div><small>PRIZE POOL</small><b>$600</b></div></div>
+         <div class="stat"><span class="i blue">${CLOCK}</span><div><small>ENDS IN</small><b data-ends-short>--</b></div></div>`;
+    setTimeout(() => ends());
+  }
+  if (mode === 'pl') ['spent', 'won'].forEach((k) => countTo(statsEl.querySelector(`[data-k="${k}"]`), k, Number(d[k]) || 0));
+};
 if (statsEl) {
-  const fmt = (v) => '$' + Number(String(v).replace(/[$,]/g, '') || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  statsEl.innerHTML = q.has('spent') || q.has('won')
-    ? `<div class="stat"><span class="i red">${ARROW_DOWN}</span><div><small>${esc(q.get('spentlabel') || 'SPENT')}</small><b>${fmt(q.get('spent') || 0)}</b></div></div>
-       <div class="stat"><span class="i green">${ARROW_UP}</span><div><small>${esc(q.get('wonlabel') || 'WON')}</small><b>${fmt(q.get('won') || 0)}</b></div></div>`
-    : `<div class="stat"><span class="i gold">${TROPHY}</span><div><small>PRIZE POOL</small><b>$600</b></div></div>
-       <div class="stat"><span class="i blue">${CLOCK}</span><div><small>ENDS IN</small><b data-ends-short>--</b></div></div>`;
+  if (q.has('spent') || q.has('won')) {
+    renderStats({ mode: 'pl', spent: Number(String(q.get('spent') || 0).replace(/[$,]/g, '')), won: Number(String(q.get('won') || 0).replace(/[$,]/g, '')) });
+  } else {
+    renderStats({ mode: 'pl', spent: 0, won: 0 });
+    const poll = async () => { try { const r = await fetch('/data/session.json', { cache: 'no-store' }); if (r.ok) renderStats(await r.json()); } catch {} };
+    poll(); setInterval(poll, 3000);
+  }
 }
 
 let periodEnd = (() => { const n = new Date(); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1); })();
