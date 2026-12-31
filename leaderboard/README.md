@@ -26,7 +26,7 @@ Any order works: the script sorts the rows, keeps the top 10, and accepts amount
 
 1. Make a new Google Sheet. Put `username` in A1 and `wagered` in B1, then one player per row.
 2. Go to File → Share → **Publish to web**. Pick the sheet, choose **Comma-separated values (.csv)**, and click Publish. Copy the link.
-3. Set that link as `STANDINGS_CSV` in the cron line below.
+3. Paste that link when the installer asks for a Google Sheet CSV link.
 
 Changes to the sheet show on the site within about 10 minutes, since Google takes a few minutes to refresh the published copy.
 
