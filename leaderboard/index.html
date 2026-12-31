@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ace Prodigy Rainbet Leaderboard — $600 Monthly</title>
+<meta name="description" content="Wager on Rainbet with code AceProdigy to climb the $600 monthly leaderboard and get a 10% deposit boost.">
+<meta property="og:title" content="Ace Prodigy x Rainbet — $600 Leaderboard">
+<meta property="og:description" content="Use code AceProdigy on Rainbet: 10% deposit boost + $300 / $200 / $100 for the top 3 every month.">
+<meta name="theme-color" content="#12051f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0314; --bg2:#1a0630; --ink:#f6ecff; --mute:#b9a6cf; --dim:#7d6a94;
+  --pink:#ff2d87; --pink2:#ff6fb1; --cyan:#3ee6ff; --violet:#9b5cff; --gold:#ffd36e;
+  --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.10);
+  --display:'Anton',Impact,sans-serif; --mono:'Space Mono',ui-monospace,monospace; --wide:'Unbounded',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--wide);font-weight:500;overflow-x:hidden;min-height:100vh;
+  background-image:radial-gradient(1200px 700px at 80% -10%,rgba(255,45,135,.28),transparent 60%),
+  radial-gradient(900px 600px at -10% 20%,rgba(155,92,255,.30),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 55%);}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:14px}
+.label::before{content:"";width:48px;height:1px;background:currentColor}
+.label.pink{color:var(--pink)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,3,20,.65);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font-family:var(--display);font-size:24px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.logo .suit{display:grid;place-items:center;width:32px;height:40px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:20px;transform:rotate(-8deg);box-shadow:0 0 18px rgba(255,45,135,.6)}
+.logo b{color:var(--pink)}
+.navlinks{display:flex;gap:22px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.navlinks a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--wide);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;padding:14px 22px;background:var(--pink);color:#fff;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 0 0 rgba(255,45,135,0)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,45,135,.45)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--cyan);box-shadow:0 10px 30px rgba(62,230,255,.2)}
+.btn.sm{padding:10px 16px;font-size:11px}
+
+/* hero */
+.hero{position:relative;padding:72px 0 120px;overflow:hidden;text-align:center}
+.hero .label{justify-content:center}
+.hero .label::after{content:"";width:48px;height:1px;background:currentColor}
+.hero h1{font-family:var(--display);font-weight:400;line-height:.88;font-size:clamp(64px,13vw,168px);margin:22px 0 6px;letter-spacing:.01em;
+  text-shadow:3px 3px 0 rgba(62,230,255,.55),-3px -2px 0 rgba(255,45,135,.55),0 0 60px rgba(255,45,135,.45)}
+.hero h1 span{display:block;font-size:.42em;letter-spacing:.12em;color:var(--pink2);text-shadow:0 0 30px rgba(255,45,135,.6)}
+.hero p.sub{color:var(--mute);max-width:620px;margin:18px auto 0;line-height:1.7;font-size:15px}
+.grid-floor{position:absolute;left:-25%;right:-25%;bottom:-40px;height:260px;z-index:-1;
+  background-image:linear-gradient(rgba(255,45,135,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,135,.55) 1px,transparent 1px);
+  background-size:60px 40px;transform:perspective(380px) rotateX(62deg);transform-origin:bottom;
+  mask-image:linear-gradient(to top,#000 10%,transparent 85%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:floor 3s linear infinite}
+@keyframes floor{to{background-position:0 40px}}
+.sun{position:absolute;left:50%;top:44%;width:520px;height:520px;transform:translate(-50%,-50%);z-index:-2;border-radius:50%;
+  background:linear-gradient(180deg,#ffd36e 0%,#ff6fb1 45%,#9b5cff 100%);opacity:.22;filter:blur(2px);
+  mask-image:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 30px);-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 22px,transparent 22px 30px)}
+
+.code-box{display:inline-flex;align-items:stretch;margin-top:34px;border:1px solid rgba(255,45,135,.6);background:rgba(255,45,135,.08);box-shadow:0 0 40px rgba(255,45,135,.25)}
+.code-box .k{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mute);padding:0 16px;display:flex;align-items:center;border-right:1px solid rgba(255,45,135,.35);text-transform:uppercase}
+.code-box .v{font-family:var(--display);font-size:30px;letter-spacing:.06em;padding:10px 20px}
+.code-box button{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--pink);color:#fff;border:0;padding:0 18px;cursor:pointer}
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+
+/* countdown */
+.countdown{display:flex;justify-content:center;gap:clamp(14px,4vw,40px);margin-top:44px}
+.cd{min-width:64px}
+.cd b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,64px);line-height:1;text-shadow:0 0 24px rgba(155,92,255,.8)}
+.cd small{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--dim);text-transform:uppercase}
+.cd-note{font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:var(--dim);margin-top:14px;text-transform:uppercase}
+
+section{padding:72px 0}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(44px,7vw,80px);line-height:.95;margin-top:16px}
+h2 em{font-style:normal;color:var(--pink)}
+
+/* podium: playing cards */
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,3vw,36px);align-items:end;margin-top:56px;perspective:1200px}
+.pcard{position:relative;aspect-ratio:5/7;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid var(--line);
+  box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 0 0 6px rgba(255,255,255,.02);transition:transform .35s}
+.pcard:hover{transform:translateY(-8px) rotate(0deg)!important}
+.pcard .corner{position:absolute;font-family:var(--display);font-size:clamp(22px,3.4vw,38px);line-height:.9;text-align:center}
+.pcard .corner i{display:block;font-style:normal;font-size:.7em}
+.pcard .tl{top:14px;left:16px}.pcard .br{bottom:14px;right:16px;transform:rotate(180deg)}
+.pcard .place{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mute);text-transform:uppercase}
+.pcard .prize{font-family:var(--display);font-size:clamp(40px,7vw,84px);line-height:1;margin:8px 0}
+.pcard .user{font-family:var(--wide);font-weight:800;font-size:clamp(12px,1.6vw,17px);letter-spacing:.04em;word-break:break-all}
+.pcard .wager{font-family:var(--mono);font-size:clamp(10px,1.2vw,13px);color:var(--mute);margin-top:6px}
+.pcard.p1{--c:var(--pink);transform:translateY(-36px);border-color:rgba(255,45,135,.7);box-shadow:0 0 0 1px rgba(255,45,135,.4),0 0 70px rgba(255,45,135,.45),0 40px 80px rgba(0,0,0,.6)}
+.pcard.p2{--c:var(--cyan);transform:rotate(-5deg);border-color:rgba(62,230,255,.5);box-shadow:0 0 50px rgba(62,230,255,.25),0 30px 60px rgba(0,0,0,.5)}
+.pcard.p3{--c:var(--violet);transform:rotate(5deg);border-color:rgba(155,92,255,.55);box-shadow:0 0 50px rgba(155,92,255,.3),0 30px 60px rgba(0,0,0,.5)}
+.pcard .corner,.pcard .prize{color:var(--c)}
+.pcard .prize{text-shadow:0 0 30px var(--c)}
+.pcard .crown{font-size:28px;margin-bottom:4px;filter:drop-shadow(0 0 12px var(--gold))}
+
+/* table */
+.board{margin-top:40px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px)}
+.row{display:grid;grid-template-columns:70px 1fr 1fr 90px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.head{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;padding:14px 22px}
+.row .rk{font-family:var(--display);font-size:24px;color:var(--mute)}
+.row .nm{font-weight:800;font-size:14px}
+.row .wg{font-family:var(--mono);font-size:14px}
+.row .pz{font-family:var(--display);font-size:20px;text-align:right;color:var(--dim)}
+.row .pz.win{color:var(--pink)}
+.row .r-right{text-align:right}
+.empty{padding:28px 22px;text-align:center;color:var(--mute);font-family:var(--mono);font-size:13px;letter-spacing:.05em;line-height:1.8}
+.updated{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim);margin-top:12px;text-transform:uppercase}
+
+/* steps & perks */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.step{border:1px solid var(--line);background:var(--card);padding:26px}
+.step .n{font-family:var(--display);font-size:56px;line-height:1;color:transparent;-webkit-text-stroke:1px var(--pink)}
+.step h3{font-family:var(--wide);font-weight:800;font-size:16px;letter-spacing:.06em;margin:14px 0 8px;text-transform:uppercase}
+.step p{color:var(--mute);font-size:13px;line-height:1.7}
+.perks{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;margin-top:44px}
+.perk{position:relative;overflow:hidden;border:1px solid var(--line);padding:30px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.perk.boost{background:linear-gradient(135deg,rgba(255,45,135,.30),rgba(155,92,255,.18));border-color:rgba(255,45,135,.5)}
+.perk.kick{background:linear-gradient(135deg,rgba(83,252,24,.16),rgba(255,255,255,.02))}
+.perk.disc{background:linear-gradient(135deg,rgba(88,101,242,.30),rgba(255,255,255,.02))}
+.perk .big{font-family:var(--display);font-size:clamp(56px,8vw,96px);line-height:.9}
+.perk h3{font-family:var(--wide);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.06em}
+.perk p{color:var(--mute);font-size:13px;line-height:1.7}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#53fc18;box-shadow:0 0 12px #53fc18;margin-right:8px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.rules{margin-top:36px;color:var(--mute);font-size:13px;line-height:1.9;columns:2;column-gap:40px}
+.rules li{margin-left:18px;break-inside:avoid;margin-bottom:6px}
+
+footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim);font-size:12px;line-height:1.8}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer .ft-links{display:flex;gap:18px;font-family:var(--mono);letter-spacing:.15em;text-transform:uppercase}
+footer .ft-links a:hover{color:var(--ink)}
+.age{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--dim);border-radius:50%;font-family:var(--mono);font-size:11px;margin-right:10px;vertical-align:middle}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:12px 18px;transition:transform .25s,opacity .25s,visibility .25s;z-index:50;opacity:0;visibility:hidden}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+@media (max-width:860px){
+  .navlinks{display:none}
+  .steps,.perks{grid-template-columns:1fr}
+  .rules{columns:1}
+}
+@media (max-width:640px){
+  .hero{padding:48px 0 96px}
+  .label{letter-spacing:.2em;font-size:11px;gap:10px}
+  .label::before,.hero .label::after{width:24px}
+  .podium{grid-template-columns:1fr;gap:22px;max-width:300px;margin-inline:auto}
+  .pcard.p1{order:-1;transform:none}
+  .pcard.p2{transform:rotate(-2deg)}.pcard.p3{transform:rotate(2deg)}
+  .pcard{aspect-ratio:5/6}
+  .row{grid-template-columns:44px 1fr 1fr;padding:14px 16px}
+  .row .pz,.row.head .hz{display:none}
+  .code-box .k{display:none}
+  .sun{width:340px;height:340px}
+}
+@media (prefers-reduced-motion:reduce){.grid-floor,.live-dot{animation:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="suit">A♠</span>ACE <b>PRODIGY</b></a>
+    <div class="navlinks">
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#rewards">Rewards</a>
+      <a href="#rules">Rules</a>
+    </div>
+    <a class="btn sm" data-ref href="https://rainbet.com/?r=aceprodigy" target="_blank" rel="noopener">Join Rainbet</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sun"></div>
+  <div class="grid-floor"></div>
+  <div class="wrap">
+    <div class="label pink">Ace Prodigy &times; Rainbet</div>
+    <h1>$600<span>Monthly Leaderboard</span></h1>
+    <p class="sub">Wager on Rainbet under code <strong>AceProdigy</strong> to climb the board. The top 3 split $600 every month, and every new player gets a 10% deposit boost.</p>
+
+    <div class="code-box">
+      <span class="k">Code</span>
+      <span class="v" id="code">AceProdigy</span>
+      <button type="button" data-copy>Copy</button>
+    </div>
+    <div class="hero-ctas">
+      <a class="btn" data-ref href="https://rainbet.com/?r=aceprodigy" target="_blank" rel="noopener">Claim 10% Deposit Boost &rarr;</a>
+      <a class="btn ghost" href="#leaderboard">View Leaderboard</a>
+    </div>
+
+    <div class="countdown" aria-live="polite">
+      <div class="cd"><b id="cd-d">00</b><small>Days</small></div>
+      <div class="cd"><b id="cd-h">00</b><small>Hours</small></div>
+      <div class="cd"><b id="cd-m">00</b><small>Minutes</small></div>
+      <div class="cd"><b id="cd-s">00</b><small>Seconds</small></div>
+    </div>
+    <div class="cd-note" id="cd-note">Until the leaderboard resets</div>
+  </div>
+</header>
+
+<section id="leaderboard">
+  <div class="wrap">
+    <div class="label">The Board</div>
+    <h2>Top 3 <em>get paid.</em></h2>
+
+    <div class="podium" id="podium"></div>
+
+    <div class="board" id="board" role="table" aria-label="Leaderboard"></div>
+    <div class="updated" id="updated"></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="label pink">How it works</div>
+    <h2>Three steps <em>to the bag.</em></h2>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h3>Sign up</h3><p>Create your Rainbet account through Ace Prodigy's link, or enter code <strong>AceProdigy</strong> at sign-up.</p></div>
+      <div class="step"><div class="n">02</div><h3>Wager</h3><p>Every dollar you wager on Rainbet counts toward your spot on the board. Deposit to unlock your 10% boost.</p></div>
+      <div class="step"><div class="n">03</div><h3>Climb &amp; collect</h3><p>Finish top 3 when the month ends: $300 for 1st, $200 for 2nd, $100 for 3rd.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="rewards">
+  <div class="wrap">
+    <div class="label">More rewards</div>
+    <h2>Stack <em>every perk.</em></h2>
+    <div class="perks">
+      <a class="perk boost" data-ref href="https://rainbet.com/?r=aceprodigy" target="_blank" rel="noopener">
+        <div class="big">+10%</div>
+        <div><h3>Deposit boost</h3><p>Use code AceProdigy on Rainbet and get an extra 10% on your deposit.</p></div>
+        <span class="btn sm" style="align-self:flex-start">Claim boost</span>
+      </a>
+      <a class="perk kick" href="https://kick.com/AceProdigy" target="_blank" rel="noopener">
+        <div><span class="live-dot"></span><span class="label" style="display:inline-flex;color:#53fc18">Kick</span></div>
+        <div><h3>Watch the stream</h3><p>Catch Ace Prodigy live on Kick for giveaways, big wins and leaderboard updates.</p></div>
+        <span class="btn ghost sm" style="align-self:flex-start">kick.com/AceProdigy</span>
+      </a>
+      <a class="perk disc" href="https://discord.gg/b6HUQrEbUn" target="_blank" rel="noopener">
+        <div class="label" style="color:#a5b0ff">Discord</div>
+        <div><h3>Join the community</h3><p>Extra drops, giveaways and rewards that only go out in the Discord.</p></div>
+        <span class="btn ghost sm" style="align-self:flex-start">Join Discord</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <div class="label pink">Rules</div>
+    <h2>Keep it <em>clean.</em></h2>
+    <ul class="rules">
+      <li>Only wagers placed on Rainbet under code AceProdigy count.</li>
+      <li>The leaderboard runs for each calendar month and resets on the 1st at 00:00 UTC.</li>
+      <li>Prizes: 1st $300, 2nd $200, 3rd $100. Paid to your Rainbet account after the month closes.</li>
+      <li>Usernames are partly hidden for privacy. Standings update every few minutes.</li>
+      <li>Abuse, multi-accounting or wager manipulation means disqualification.</li>
+      <li>Ace Prodigy can change or end the leaderboard at any time.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div style="max-width:620px">
+      <p><span class="age">18+</span>Gambling involves risk. Only gamble with money you can afford to lose. If gambling stops being fun, get help at <a href="https://www.begambleaware.org" target="_blank" rel="noopener" style="text-decoration:underline">BeGambleAware.org</a> or call 1-800-GAMBLER.</p>
+      <p style="margin-top:8px">Ace Prodigy is a Rainbet affiliate and may earn a commission from sign-ups. Check that online gambling is legal where you live.</p>
+    </div>
+    <div class="ft-links">
+      <a href="https://kick.com/AceProdigy" target="_blank" rel="noopener">Kick</a>
+      <a href="https://discord.gg/b6HUQrEbUn" target="_blank" rel="noopener">Discord</a>
+      <a data-ref href="https://rainbet.com/?r=aceprodigy" target="_blank" rel="noopener">Rainbet</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Code copied</div>
+
+<script>
+const CONFIG = {
+  dataUrl: 'data/leaderboard.json',
+  prizes: [300, 200, 100],
+  rows: 10,
+  refreshMs: 5 * 60 * 1000,
+};
+
+const $ = (id) => document.getElementById(id);
+const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function mask(name) {
+  const s = String(name || '');
+  if (s.includes('*')) return s;
+  if (s.length <= 2) return s[0] + '*';
+  return s.slice(0, 2) + '*'.repeat(Math.min(5, s.length - 3)) + s.slice(-1);
+}
+
+function endOfMonthUTC() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+}
+
+let periodEnd = endOfMonthUTC();
+
+function tick() {
+  let diff = Math.max(0, periodEnd - Date.now());
+  const d = Math.floor(diff / 864e5); diff -= d * 864e5;
+  const h = Math.floor(diff / 36e5);  diff -= h * 36e5;
+  const m = Math.floor(diff / 6e4);   diff -= m * 6e4;
+  const s = Math.floor(diff / 1e3);
+  $('cd-d').textContent = String(d).padStart(2, '0');
+  $('cd-h').textContent = String(h).padStart(2, '0');
+  $('cd-m').textContent = String(m).padStart(2, '0');
+  $('cd-s').textContent = String(s).padStart(2, '0');
+}
+
+const CARDS = [
+  { cls: 'p2', rank: 'K', place: '2nd place' },
+  { cls: 'p1', rank: 'A', place: '1st place' },
+  { cls: 'p3', rank: 'Q', place: '3rd place' },
+];
+const CARD_INDEX = { p1: 0, p2: 1, p3: 2 };
+
+function renderPodium(entries) {
+  $('podium').innerHTML = CARDS.map((c) => {
+    const i = CARD_INDEX[c.cls];
+    const e = entries[i];
+    const user = e ? esc(mask(e.username)) : 'Your name here';
+    const wager = e ? money(e.wagered) + ' wagered' : 'Open spot';
+    return `<div class="pcard ${c.cls}">
+      <div class="corner tl">${c.rank}<i>♠</i></div>
+      ${c.cls === 'p1' ? '<div class="crown">👑</div>' : ''}
+      <div class="place">${c.place}</div>
+      <div class="prize">$${CONFIG.prizes[i]}</div>
+      <div class="user">${user}</div>
+      <div class="wager">${wager}</div>
+      <div class="corner br">${c.rank}<i>♠</i></div>
+    </div>`;
+  }).join('');
+}
+
+function renderBoard(entries) {
+  const head = `<div class="row head" role="row"><span>Rank</span><span>Player</span><span class="r-right">Wagered</span><span class="r-right hz">Prize</span></div>`;
+  if (!entries.length) {
+    $('board').innerHTML = head + `<div class="empty">No wagers yet this month.<br>Sign up with code <strong>AceProdigy</strong> and take the #1 spot.</div>`;
+    return;
+  }
+  const rows = [];
+  for (let i = 0; i < CONFIG.rows; i++) {
+    const e = entries[i];
+    const prize = CONFIG.prizes[i];
+    rows.push(`<div class="row" role="row">
+      <span class="rk">${String(i + 1).padStart(2, '0')}</span>
+      <span class="nm">${e ? esc(mask(e.username)) : '—'}</span>
+      <span class="wg r-right">${e ? money(e.wagered) : '—'}</span>
+      <span class="pz ${prize ? 'win' : ''}">${prize ? '$' + prize : '—'}</span>
+    </div>`);
+  }
+  $('board').innerHTML = head + rows.join('');
+}
+
+async function load() {
+  let data = null;
+  try {
+    const res = await fetch(CONFIG.dataUrl + '?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) data = await res.json();
+  } catch {}
+  const entries = (data?.entries || [])
+    .filter((e) => e && e.username)
+    .sort((a, b) => Number(b.wagered) - Number(a.wagered));
+  if (data?.period_end) {
+    const d = new Date(data.period_end);
+    if (!isNaN(d)) periodEnd = d;
+  }
+  renderPodium(entries);
+  renderBoard(entries);
+  $('updated').textContent = data?.updated_at
+    ? 'Last updated ' + new Date(data.updated_at).toLocaleString()
+    : '';
+}
+
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText('AceProdigy'); } catch {}
+  const t = $('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600);
+}));
+
+load();
+tick();
+setInterval(tick, 1000);
+setInterval(load, CONFIG.refreshMs);
+</script>
+</body>
+</html>
