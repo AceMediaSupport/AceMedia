@@ -34,29 +34,14 @@ Anyone with the published link can read full usernames, so don't share it.
 
 ## Deploy on the VPS
 
+1. In Cloudflare DNS for `acerewards.net`, add A records `@` and `www` pointing to `187.124.66.160` (DNS only / grey cloud until HTTPS works).
+2. In the Hostinger browser terminal, as root:
+
 ```bash
-# public site
-mkdir -p /var/www/leaderboard/data
-cp index.html /var/www/leaderboard/
-cp data/leaderboard.json /var/www/leaderboard/data/
-chown -R www-data:www-data /var/www/leaderboard
-
-# updater, kept outside the web root
-mkdir -p /root/leaderboard-updater
-cp update_leaderboard.js /root/leaderboard-updater/
-
-# run every 5 minutes (Node 18+). Manual mode with a Google Sheet:
-( crontab -l; echo '*/5 * * * * cd /root/leaderboard-updater && LEADERBOARD_OUT=/var/www/leaderboard/data/leaderboard.json STANDINGS_CSV="PASTE_SHEET_CSV_LINK" node update_leaderboard.js >> update.log 2>&1' ) | crontab -
+bash <(curl -fsSL https://raw.githubusercontent.com/AceMediaSupport/AceMedia/refs/heads/claude/funny-hawking-Cifk7/leaderboard/install.sh)
 ```
 
-When the Rainbet key arrives, swap `STANDINGS_CSV=...` for `RAINBET_API_KEY=your_key` in that cron line.
-
-Serve it at `aceprodigyofficial.com/leaderboard/` by adding this inside the existing `server_name aceprodigyofficial.com` block:
-
-```nginx
-location /leaderboard/ { alias /var/www/leaderboard/; try_files $uri $uri/ /leaderboard/index.html; }
-location = /leaderboard/data/leaderboard.json { alias /var/www/leaderboard/data/leaderboard.json; add_header Cache-Control "no-store"; }
-```
+The installer copies the page to `/var/www/acerewards.net`, adds an nginx site, gets a Let's Encrypt certificate once DNS resolves, asks for the Rainbet key (hidden) or a Google Sheet link, stores it in `/root/leaderboard-updater/.env` (root only), and schedules the update every 5 minutes. Running it again is safe. Use `DOMAIN=other.com bash <(...)` for a different domain.
 
 ## Rainbet API
 

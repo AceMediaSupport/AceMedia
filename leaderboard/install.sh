@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Installs the Ace Prodigy leaderboard as its own site (default: acerewards.com) on the VPS.
+# Installs the Ace Prodigy leaderboard as its own site (default: acerewards.net) on the VPS.
 # Run as root:  bash <(curl -fsSL <raw url of this file>)
 # Safe to run again: it updates the page and settings, keeps existing nginx/SSL config.
 set -euo pipefail
 
-DOMAIN="${DOMAIN:-acerewards.com}"
+DOMAIN="${DOMAIN:-acerewards.net}"
 EMAIL="${LE_EMAIL:-aceprodigyop@gmail.com}"
 WEB=/var/www/$DOMAIN
 UPD=/root/leaderboard-updater
