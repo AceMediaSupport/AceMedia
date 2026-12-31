@@ -1,8 +1,17 @@
 # Ace Prodigy x Rainbet leaderboard
 
-A static page (`index.html`) that reads `data/leaderboard.json`. `update_leaderboard.js` runs from cron on the VPS and rewrites that file every 5 minutes. Usernames are masked before they're written.
+**Live at https://acerewards.net**, hosted on Cloudflare Workers (no server needed).
+
+- `worker.js` serves `index.html` and builds `/data/leaderboard.json` from the Rainbet affiliate API. The response is cached for 5 minutes and usernames are masked.
+- The Rainbet key is the Worker secret `RAINBET_API_KEY`, set in Cloudflare → Workers & Pages → `acerewards-leaderboard` → Settings → Variables and Secrets.
+- Routes `acerewards.net/*` and `www.acerewards.net/*` point to the Worker. www and http redirect to https://acerewards.net.
+- To change the page, edit `index.html` and redeploy the Worker. Upload `worker.js` as the main module and `index.html` as a text module.
 
 Prizes: $300 / $200 / $100, monthly, reset on the 1st at 00:00 UTC. Code: `AceProdigy`.
+
+## Alternative: self-hosting on a server
+
+`update_leaderboard.js` and `install.sh` are a server-based option (cron + nginx) that can also read standings from a Google Sheet or CSV. It isn't used for the live site.
 
 ## Where the standings come from
 

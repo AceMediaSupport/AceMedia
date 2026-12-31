@@ -79,8 +79,9 @@ async function leaderboardJson(url, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname.startsWith('www.')) {
-      url.hostname = url.hostname.slice(4);
+    if (url.hostname.startsWith('www.') || url.protocol === 'http:') {
+      url.hostname = url.hostname.replace(/^www\./, '');
+      url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/data/leaderboard.json') return leaderboardJson(url, env, ctx);
