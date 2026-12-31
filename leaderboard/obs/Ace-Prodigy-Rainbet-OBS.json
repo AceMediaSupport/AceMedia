@@ -1,0 +1,551 @@
+{
+  "name": "Ace Prodigy Rainbet",
+  "current_scene": "Ace - Gameplay",
+  "current_program_scene": "Ace - Gameplay",
+  "current_transition": "Fade",
+  "transition_duration": 300,
+  "scene_order": [
+    {
+      "name": "Ace - Gameplay"
+    },
+    {
+      "name": "Ace - Starting Soon"
+    },
+    {
+      "name": "Ace - Be Right Back"
+    },
+    {
+      "name": "Ace - Ending"
+    }
+  ],
+  "sources": [
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "monitor_capture",
+      "versioned_id": "monitor_capture",
+      "name": "Game / Browser Capture",
+      "uuid": "755b9615-9398-4dc7-a77d-bc15428d7fad",
+      "settings": {
+        "capture_cursor": false
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "dshow_input",
+      "versioned_id": "dshow_input",
+      "name": "Webcam",
+      "uuid": "3cd99298-7047-461a-b301-a8d2860d9846",
+      "settings": {}
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "Ace Overlay",
+      "uuid": "9d383d94-6530-4dbf-8ee4-54d9ded0150a",
+      "settings": {
+        "url": "https://acerewards.net/overlay",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "reroute_audio": false,
+        "restart_when_active": false,
+        "shutdown": false
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "Ace Starting Soon",
+      "uuid": "303c710f-9fa4-4a8b-8648-40895e6fb8ed",
+      "settings": {
+        "url": "https://acerewards.net/overlay?scene=starting&min=10",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "reroute_audio": false,
+        "restart_when_active": false,
+        "shutdown": false
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "Ace Be Right Back",
+      "uuid": "95820b77-4852-4ef8-a88d-cdc5c47ef01f",
+      "settings": {
+        "url": "https://acerewards.net/overlay?scene=brb",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "reroute_audio": false,
+        "restart_when_active": false,
+        "shutdown": false
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "name": "Ace Ending",
+      "uuid": "0e855a9c-ac3b-400c-bd69-c6f8057b236f",
+      "settings": {
+        "url": "https://acerewards.net/overlay?scene=ending",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "reroute_audio": false,
+        "restart_when_active": false,
+        "shutdown": false
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "Ace - Gameplay",
+      "uuid": "60c8e24c-cccb-44af-9638-cc5fb4be3053",
+      "settings": {
+        "id_counter": 3,
+        "custom_size": false,
+        "items": [
+          {
+            "name": "Game / Browser Capture",
+            "source_uuid": "755b9615-9398-4dc7-a77d-bc15428d7fad",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "pos": {
+              "x": 16.0,
+              "y": 16.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "align": 5,
+            "bounds_type": 2,
+            "bounds_align": 0,
+            "bounds_crop": false,
+            "bounds": {
+              "x": 1368.0,
+              "y": 896.0
+            },
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 1,
+            "group_item_backup": false,
+            "scale_filter": "disable",
+            "blend_method": "default",
+            "blend_type": "normal",
+            "show_transition": {
+              "duration": 0
+            },
+            "hide_transition": {
+              "duration": 0
+            },
+            "private_settings": {}
+          },
+          {
+            "name": "Webcam",
+            "source_uuid": "3cd99298-7047-461a-b301-a8d2860d9846",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "pos": {
+              "x": 1400.0,
+              "y": 16.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "align": 5,
+            "bounds_type": 3,
+            "bounds_align": 0,
+            "bounds_crop": true,
+            "bounds": {
+              "x": 504.0,
+              "y": 340.0
+            },
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 2,
+            "group_item_backup": false,
+            "scale_filter": "disable",
+            "blend_method": "default",
+            "blend_type": "normal",
+            "show_transition": {
+              "duration": 0
+            },
+            "hide_transition": {
+              "duration": 0
+            },
+            "private_settings": {}
+          },
+          {
+            "name": "Ace Overlay",
+            "source_uuid": "9d383d94-6530-4dbf-8ee4-54d9ded0150a",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "align": 5,
+            "bounds_type": 0,
+            "bounds_align": 0,
+            "bounds_crop": false,
+            "bounds": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 3,
+            "group_item_backup": false,
+            "scale_filter": "disable",
+            "blend_method": "default",
+            "blend_type": "normal",
+            "show_transition": {
+              "duration": 0
+            },
+            "hide_transition": {
+              "duration": 0
+            },
+            "private_settings": {}
+          }
+        ]
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "Ace - Starting Soon",
+      "uuid": "f8d9f062-5e80-4eb6-9675-c9f16e2fa1af",
+      "settings": {
+        "id_counter": 1,
+        "custom_size": false,
+        "items": [
+          {
+            "name": "Ace Starting Soon",
+            "source_uuid": "303c710f-9fa4-4a8b-8648-40895e6fb8ed",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "align": 5,
+            "bounds_type": 0,
+            "bounds_align": 0,
+            "bounds_crop": false,
+            "bounds": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 1,
+            "group_item_backup": false,
+            "scale_filter": "disable",
+            "blend_method": "default",
+            "blend_type": "normal",
+            "show_transition": {
+              "duration": 0
+            },
+            "hide_transition": {
+              "duration": 0
+            },
+            "private_settings": {}
+          }
+        ]
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "Ace - Be Right Back",
+      "uuid": "46e440cc-ca79-41e2-b9b7-217288783a21",
+      "settings": {
+        "id_counter": 1,
+        "custom_size": false,
+        "items": [
+          {
+            "name": "Ace Be Right Back",
+            "source_uuid": "95820b77-4852-4ef8-a88d-cdc5c47ef01f",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "align": 5,
+            "bounds_type": 0,
+            "bounds_align": 0,
+            "bounds_crop": false,
+            "bounds": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 1,
+            "group_item_backup": false,
+            "scale_filter": "disable",
+            "blend_method": "default",
+            "blend_type": "normal",
+            "show_transition": {
+              "duration": 0
+            },
+            "hide_transition": {
+              "duration": 0
+            },
+            "private_settings": {}
+          }
+        ]
+      }
+    },
+    {
+      "enabled": true,
+      "flags": 0,
+      "mixers": 0,
+      "muted": false,
+      "volume": 1.0,
+      "sync": 0,
+      "monitoring_type": 0,
+      "balance": 0.5,
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "private_settings": {},
+      "push-to-mute": false,
+      "push-to-talk": false,
+      "hotkeys": {},
+      "filters": [],
+      "prev_ver": 503382019,
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "Ace - Ending",
+      "uuid": "828919ba-973c-4d25-8b24-5ffcf5da59c9",
+      "settings": {
+        "id_counter": 1,
+        "custom_size": false,
+        "items": [
+          {
+            "name": "Ace Ending",
+            "source_uuid": "0e855a9c-ac3b-400c-bd69-c6f8057b236f",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "pos": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "align": 5,
+            "bounds_type": 0,
+            "bounds_align": 0,
+            "bounds_crop": false,
+            "bounds": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 1,
+            "group_item_backup": false,
+            "scale_filter": "disable",
+            "blend_method": "default",
+            "blend_type": "normal",
+            "show_transition": {
+              "duration": 0
+            },
+            "hide_transition": {
+              "duration": 0
+            },
+            "private_settings": {}
+          }
+        ]
+      }
+    }
+  ],
+  "groups": [],
+  "quick_transitions": [],
+  "transitions": [],
+  "saved_projectors": [],
+  "modules": {},
+  "preview_locked": false,
+  "scaling_enabled": false,
+  "scaling_level": 0,
+  "scaling_off_x": 0.0,
+  "scaling_off_y": 0.0
+}

@@ -1,0 +1,60 @@
+ACE PRODIGY x RAINBET - OBS OVERLAY SETUP
+==========================================
+
+The overlay is hosted online at acerewards.net, so it works on any computer
+and the leaderboard updates by itself. Nothing to install.
+
+All links (each is an OBS "Browser" source, 1920 x 1080):
+
+  Gameplay layout ....... https://acerewards.net/overlay
+  Starting Soon ......... https://acerewards.net/overlay?scene=starting&min=10
+  Be Right Back ......... https://acerewards.net/overlay?scene=brb
+  Ending ................ https://acerewards.net/overlay?scene=ending
+
+Set your OBS canvas to 1920 x 1080 first:
+  Settings > Video > Base (Canvas) Resolution = 1920x1080
+
+
+OPTION A - ONE-CLICK IMPORT (Windows)
+-------------------------------------
+1. Open OBS. Top menu: Scene Collection > Import.
+2. Click the "..." button, pick  Ace-Prodigy-Rainbet-OBS.json , then click Import.
+3. Top menu: Scene Collection > "Ace Prodigy Rainbet"  (switches to it).
+4. You now have 4 scenes: Gameplay, Starting Soon, Be Right Back, Ending.
+5. In "Ace - Gameplay":
+   - Double-click "Webcam" and choose your camera.
+   - Double-click "Game / Browser Capture" and choose the screen you play on.
+     (Or delete it and add a Window Capture of your browser instead -
+      see the positions below.)
+If the import doesn't work or you're on a Mac, use Option B.
+
+
+OPTION B - MANUAL SETUP (any computer)
+--------------------------------------
+Gameplay scene:
+1. Make a scene called "Gameplay".
+2. Add your game/browser capture and your webcam.
+3. Click + > Browser. Name it "Overlay".
+   URL: https://acerewards.net/overlay   Width: 1920   Height: 1080   > OK
+4. In the Sources list, drag "Overlay" to the TOP (above game and webcam).
+5. Right-click the game capture > Transform > Edit Transform:
+     Position 16, 16     Bounding Box Type "Scale to inner bounds"
+     Bounding Box Size 1368 x 896
+6. Right-click the webcam > Transform > Edit Transform:
+     Position 1400, 16   Bounding Box Type "Scale to outer bounds"
+     Bounding Box Size 504 x 340   (tick "Crop to Bounding Box" if you have it)
+
+Other scenes: make a scene for each, add one Browser source (1920 x 1080)
+with the Starting Soon, Be Right Back or Ending link from the top.
+
+
+EXTRAS (add to the end of the gameplay link)
+--------------------------------------------
+  Spent / Won boxes under the cam (edit the numbers):
+    https://acerewards.net/overlay?spent=1500&won=0
+  Big right panel empty, to put chat there instead of the leaderboard:
+    https://acerewards.net/overlay?panel=chat
+  Starting Soon with a different timer (example 5 minutes):
+    https://acerewards.net/overlay?scene=starting&min=5
+
+Tip: if something looks stuck, right-click the Overlay source > Refresh.
