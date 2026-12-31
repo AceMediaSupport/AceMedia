@@ -5,7 +5,7 @@
 //   /data/history.json      top 3 of the last 3 finished months (6 h cache)
 //   /data/live.json         whether Ace Prodigy is live on Kick (1 min cache)
 //   /overlay                OBS browser-source overlay (see overlay.html)
-//   /control                phone page to set the stream's Spent / Won boxes (needs CONTROL_PIN)
+//   /c/<CONTROL_PIN>        private phone link to set the stream's Spent / Won boxes
 //   /data/session.json      current Spent / Won, stored in the SessionStore Durable Object
 // Secrets: RAINBET_API_KEY (required); CONTROL_PIN (for /control); KICK_CLIENT_ID + KICK_CLIENT_SECRET (optional, official Kick API).
 // Usernames are masked here, before anything leaves the Worker.
@@ -206,14 +206,17 @@ export default {
     const route = ROUTES[url.pathname];
     if (route) return (await cachedJson(url.origin, url.pathname, route[0], ctx, () => route[1](env))).res;
 
+    // Private control link: /c/<CONTROL_PIN>. Anything else under /c/ is a 404.
+    if (url.pathname.startsWith('/c/')) {
+      if (!(await pinOk(env, decodeURIComponent(url.pathname.slice(3))))) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain', ...SECURITY } });
+      return new Response(CONTROL, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' } });
+    }
     switch (url.pathname) {
       case '/data/session.json':
         return new Response(await (await sessionStub(env).fetch('https://session/')).text(), { headers: NO_STORE });
       case '/api/session':
         if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
         return saveSession(request, env);
-      case '/control':
-        return new Response(CONTROL, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...SECURITY } });
       case '/overlay':
         return new Response(OVERLAY, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
       case '/inter.woff2':
@@ -222,7 +225,7 @@ export default {
       case '/og.png':
         return new Response(OG, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
       case '/robots.txt':
-        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\nDisallow: /overlay\nDisallow: /control\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\nDisallow: /overlay\nDisallow: /c/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
       case '/sitemap.xml':
         return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc><lastmod>${ymd(new Date())}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>\n`,
           { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });

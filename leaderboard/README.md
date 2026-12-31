@@ -28,7 +28,7 @@ Prizes: $300 / $200 / $100, monthly, reset on the 1st at 00:00 UTC. Code: `AcePr
 | Be Right Back | `https://acerewards.net/overlay?scene=brb` |
 | Ending | `https://acerewards.net/overlay?scene=ending` |
 
-**Spent / Won boxes:** open https://acerewards.net/control on your phone and enter the PIN (the Worker secret `CONTROL_PIN`). Whatever you add there appears under the webcam within about 3 seconds. The same page can switch the boxes to Prize pool / Time left, or reset both to $0 for a new stream.
+**Spent / Won boxes:** open the private link `https://acerewards.net/c/<CONTROL_PIN>` on your phone. `CONTROL_PIN` is a Worker secret, and changing it changes the link. There's no PIN screen. Whatever you add there appears under the webcam within about 3 seconds. The same page can switch the boxes to Prize pool / Time left, or reset both to $0 for a new stream.
 
 Add `&preview` to see placeholder boxes in a normal browser. In the gameplay layout, put the game capture under the overlay at x 16, y 16, size 1368 x 896, and the webcam at x 1400, y 16, size 504 x 340.
 

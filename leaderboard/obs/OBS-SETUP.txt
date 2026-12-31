@@ -50,8 +50,7 @@ with the Starting Soon, Be Right Back or Ending link from the top.
 
 SPENT / WON BOXES (under the webcam)
 ------------------------------------
-Ace updates these from his phone at https://acerewards.net/control
-(PIN protected). Nothing to set up in OBS - they update on stream by themselves.
+Ace updates these from his phone with his private control link. Nothing to set up in OBS - they update on stream by themselves.
 
 EXTRAS (add to the end of the gameplay link)
 --------------------------------------------

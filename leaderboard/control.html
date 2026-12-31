@@ -95,7 +95,7 @@ button:active{transform:scale(.97)}
 {
 const $ = (id) => document.getElementById(id);
 const money = (n) => { const a = Math.abs(Number(n) || 0), f = Number.isInteger(a) ? 0 : 2; return (n < 0 ? '-$' : '$') + a.toLocaleString('en-US', { minimumFractionDigits: f, maximumFractionDigits: f }); };
-let pin = localStorage.getItem('acePin') || '';
+let pin = decodeURIComponent(location.pathname.split('/')[2] || '');
 let state = { spent: 0, won: 0, mode: 'pl' };
 const history = [];
 
@@ -118,7 +118,7 @@ const save = async (next, msg) => {
   status('Saving…');
   try {
     const r = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json', 'x-pin': pin }, body: JSON.stringify(state) });
-    if (r.status === 401) { localStorage.removeItem('acePin'); state = prev; paint(); showLogin('Wrong PIN'); return; }
+    if (r.status === 401) { state = prev; paint(); status('This link is no longer valid', 'err'); return; }
     if (!r.ok) throw new Error();
     state = await r.json();
     history.push(prev); if (history.length > 30) history.shift();
@@ -163,7 +163,7 @@ const start = async () => {
   try { const r = await fetch('/data/session.json', { cache: 'no-store' }); if (r.ok) state = { ...state, ...(await r.json()) }; } catch {}
   paint(); status('Live on stream', 'ok');
 };
-pin ? start() : showLogin();
+start();
 }
 </script>
 </body>
