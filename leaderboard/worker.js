@@ -1,37 +1,45 @@
-// Cloudflare Worker for acerewards.net: serves the leaderboard page and builds
-// /data/leaderboard.json from the Rainbet affiliate API (key in the RAINBET_API_KEY secret),
-// cached at the edge for 5 minutes. Usernames are masked before they leave the Worker.
+// Cloudflare Worker for acerewards.net.
+// Serves the leaderboard page with the current standings already inside it (no extra request
+// before the board can draw), plus small JSON endpoints the page refreshes from:
+//   /data/leaderboard.json  this month's top 10 from the Rainbet affiliate API (5 min cache)
+//   /data/history.json      top 3 of the last 3 finished months (6 h cache)
+//   /data/live.json         whether Ace Prodigy is live on Kick (1 min cache)
+// Secrets: RAINBET_API_KEY (required); KICK_CLIENT_ID + KICK_CLIENT_SECRET (optional, official Kick API).
+// Usernames are masked here, before anything leaves the Worker.
 import PAGE from './index.html';
+import FONT from './inter.woff2';
+import OG from './og.jpg';
 
-const API = 'https://services.rainbet.com/v1/external/affiliates';
-const TTL = 300;
+const SITE = 'https://acerewards.net';
+const RAINBET_API = 'https://services.rainbet.com/v1/external/affiliates';
+const KICK_SLUG = 'aceprodigy';
+const PRIZES = [300, 200, 100];
 const TOP_N = 10;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const SECURITY = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'SAMEORIGIN',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
 };
 
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-
-function period(now = new Date()) {
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+const monthOf = (y, m) => {
+  const start = new Date(Date.UTC(y, m, 1));
+  const end = new Date(Date.UTC(y, m + 1, 1));
   return { start, end, lastDay: new Date(end - 864e5) };
-}
+};
 
 function mask(name) {
   const s = String(name || '').trim();
   if (s.length <= 2) return s.slice(0, 1) + '*';
   return s.slice(0, 2) + '*'.repeat(Math.min(5, s.length - 3)) + s.slice(-1);
 }
-
 const toNumber = (v) => Number(String(v ?? '').replace(/[$,\s]/g, '')) || 0;
 
-async function standings(env) {
-  const { start, end, lastDay } = period();
-  const url = new URL(env.RAINBET_API_URL || API);
+async function rainbet(env, { start, lastDay }, limit) {
+  const url = new URL(env.RAINBET_API_URL || RAINBET_API);
   url.searchParams.set('start_at', ymd(start));
   url.searchParams.set('end_at', ymd(lastDay));
   url.searchParams.set('key', env.RAINBET_API_KEY);
@@ -39,42 +47,98 @@ async function standings(env) {
   if (!res.ok) throw new Error(`Rainbet API HTTP ${res.status}`);
   const body = await res.json();
   const list = Array.isArray(body) ? body : body.affiliates || body.data || [];
-  const entries = list
+  return list
     .map((u) => ({ username: u.username || u.name || '', wagered: toNumber(u.wagered_amount ?? u.wagered) }))
     .filter((e) => e.username && e.wagered > 0)
     .sort((a, b) => b.wagered - a.wagered)
-    .slice(0, TOP_N)
+    .slice(0, limit)
     .map((e) => ({ username: mask(e.username), wagered: Math.round(e.wagered * 100) / 100 }));
+}
+
+async function standings(env) {
+  const now = new Date();
+  const p = monthOf(now.getUTCFullYear(), now.getUTCMonth());
   return {
-    period_start: start.toISOString(),
-    period_end: end.toISOString(),
+    period_start: p.start.toISOString(),
+    period_end: p.end.toISOString(),
     updated_at: new Date().toISOString(),
     source: 'rainbet-api',
-    entries,
+    entries: await rainbet(env, p, TOP_N),
   };
 }
 
-async function leaderboardJson(url, env, ctx) {
-  const cache = caches.default;
-  const key = new Request(`${url.origin}/data/leaderboard.json`);
-  const hit = await cache.match(key);
-  if (hit) return hit;
-  let data;
+async function history(env) {
+  const now = new Date();
+  const months = await Promise.all([1, 2, 3].map(async (back) => {
+    const p = monthOf(now.getUTCFullYear(), now.getUTCMonth() - back);
+    const top = await rainbet(env, p, PRIZES.length);
+    return {
+      label: `${MONTHS[p.start.getUTCMonth()]} ${p.start.getUTCFullYear()}`,
+      start: ymd(p.start),
+      winners: top.map((w, i) => ({ ...w, prize: PRIZES[i] })),
+    };
+  }));
+  return { updated_at: new Date().toISOString(), months };
+}
+
+async function kickStatus(env) {
+  const slug = env.KICK_SLUG || KICK_SLUG;
   try {
-    data = await standings(env);
+    if (env.KICK_CLIENT_ID && env.KICK_CLIENT_SECRET) {
+      const t = await fetch('https://id.kick.com/oauth/token', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.KICK_CLIENT_ID, client_secret: env.KICK_CLIENT_SECRET }),
+      });
+      if (!t.ok) throw new Error(`Kick token HTTP ${t.status}`);
+      const { access_token } = await t.json();
+      const r = await fetch(`https://api.kick.com/public/v1/channels?slug=${slug}`, {
+        headers: { Authorization: `Bearer ${access_token}`, Accept: 'application/json' },
+      });
+      if (!r.ok) throw new Error(`Kick API HTTP ${r.status}`);
+      const c = (await r.json()).data?.[0];
+      return { live: !!c?.stream?.is_live, title: c?.stream_title || '', viewers: c?.stream?.viewer_count || 0, source: 'kick-api' };
+    }
+    const r = await fetch(`https://kick.com/api/v2/channels/${slug}`, {
+      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; acerewards.net live check)' },
+    });
+    if (!r.ok) throw new Error(`Kick HTTP ${r.status}`);
+    const s = (await r.json()).livestream;
+    return { live: !!s?.is_live, title: s?.session_title || '', viewers: s?.viewer_count || 0, source: 'kick' };
   } catch (err) {
     console.error(err.message);
-    return new Response(JSON.stringify({ error: 'standings unavailable' }), {
-      status: 502,
-      headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...SECURITY },
-    });
+    return { live: false, error: err.message };
   }
-  const res = new Response(JSON.stringify(data), {
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${TTL}`, ...SECURITY },
-  });
-  ctx.waitUntil(cache.put(key, res.clone()));
-  return res;
 }
+
+const json = (text, status, cache) => new Response(text, {
+  status,
+  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache, ...SECURITY },
+});
+
+// Returns { text, res } for a JSON endpoint, from the edge cache when fresh.
+async function cachedJson(origin, path, ttl, ctx, make) {
+  const cache = caches.default;
+  const key = new Request(origin + path);
+  const hit = await cache.match(key);
+  if (hit) return { text: await hit.clone().text(), res: hit };
+  let text;
+  try {
+    text = JSON.stringify(await make());
+  } catch (err) {
+    console.error(path, err.message);
+    return { text: null, res: json(JSON.stringify({ error: 'unavailable' }), 502, 'no-store') };
+  }
+  const res = json(text, 200, `public, max-age=${ttl}`);
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return { text, res };
+}
+
+const ROUTES = {
+  '/data/leaderboard.json': [300, standings],
+  '/data/history.json': [21600, history],
+  '/data/live.json': [60, kickStatus],
+};
 
 export default {
   async fetch(request, env, ctx) {
@@ -84,12 +148,31 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
-    if (url.pathname === '/data/leaderboard.json') return leaderboardJson(url, env, ctx);
-    if (url.pathname === '/robots.txt') {
-      return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain' } });
+    const route = ROUTES[url.pathname];
+    if (route) return (await cachedJson(url.origin, url.pathname, route[0], ctx, () => route[1](env))).res;
+
+    switch (url.pathname) {
+      case '/inter.woff2':
+        return new Response(FONT, { headers: { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*' } });
+      case '/og.jpg':
+      case '/og.png':
+        return new Response(OG, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
+      case '/robots.txt':
+        return new Response(`User-agent: *\nAllow: /\nDisallow: /data/\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+      case '/sitemap.xml':
+        return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc><lastmod>${ymd(new Date())}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url></urlset>\n`,
+          { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      case '/':
+      case '/index.html':
+        break;
+      default:
+        return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain', ...SECURITY } });
     }
-    return new Response(PAGE, {
-      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', ...SECURITY },
+
+    const { text } = await cachedJson(url.origin, '/data/leaderboard.json', 300, ctx, () => standings(env));
+    const seed = text ? `<script id="initial-data" type="application/json">${text.replace(/</g, '\\u003c')}</script>` : '';
+    return new Response(PAGE.replace('<!--INITIAL_DATA-->', seed), {
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', ...SECURITY },
     });
   },
 };

@@ -2,10 +2,16 @@
 
 **Live at https://acerewards.net**, hosted on Cloudflare Workers (no server needed).
 
-- `worker.js` serves `index.html` and builds `/data/leaderboard.json` from the Rainbet affiliate API. The response is cached for 5 minutes and usernames are masked.
+- `worker.js` serves `index.html` with this month's standings already inside it, so the board draws without waiting for a second request. It also serves:
+  - `/data/leaderboard.json`: this month's top 10 from Rainbet (5 min cache).
+  - `/data/history.json`: the top 3 of the last 3 finished months, for the Past winners section, which stays hidden until a month has winners (6 h cache).
+  - `/data/live.json`: whether Ace Prodigy is live on Kick (1 min cache). The live banner and stream embed appear only while live. It uses Kick's public channel endpoint. If Kick blocks that, add the secrets `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET` from a Kick developer app to use the official API.
+  - `/inter.woff2` (self-hosted font), `/og.jpg` (link-preview image, made from `og.html`), `/robots.txt` and `/sitemap.xml`.
+- Usernames are masked inside the Worker before anything leaves it.
 - The Rainbet key is the Worker secret `RAINBET_API_KEY`, set in Cloudflare → Workers & Pages → `acerewards-leaderboard` → Settings → Variables and Secrets.
 - Routes `acerewards.net/*` and `www.acerewards.net/*` point to the Worker. www and http redirect to https://acerewards.net.
-- To change the page, edit `index.html` and redeploy the Worker. Upload `worker.js` as the main module and `index.html` as a text module.
+- To deploy, upload `worker.js` as the main module, `index.html` as a text module, and `inter.woff2` and `og.jpg` as data modules (`application/octet-stream`).
+- Lighthouse (mobile): 100 performance, 100 accessibility, 100 best practices, 100 SEO.
 
 Prizes: $300 / $200 / $100, monthly, reset on the 1st at 00:00 UTC. Code: `AceProdigy`.
 
