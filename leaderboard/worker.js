@@ -31,6 +31,19 @@ const monthOf = (y, m) => {
   return { start, end, lastDay: new Date(end - 864e5) };
 };
 
+// The first board launched Dec 31, 2026 and runs through the end of January 2027.
+// After that every board is one calendar month.
+const FIRST_BOARD = { y: 2027, m: 0, start: Date.UTC(2026, 11, 31) };
+const boardFor = (y, m) => {
+  const p = monthOf(y, m);
+  if (y === FIRST_BOARD.y && m === FIRST_BOARD.m) p.start = new Date(FIRST_BOARD.start);
+  return p;
+};
+const currentBoard = (now) => (now < Date.UTC(FIRST_BOARD.y, FIRST_BOARD.m, 1)
+  ? boardFor(FIRST_BOARD.y, FIRST_BOARD.m)
+  : boardFor(now.getUTCFullYear(), now.getUTCMonth()));
+const CACHE_VERSION = '2';
+
 function mask(name) {
   const s = String(name || '').trim();
   if (s.length <= 2) return s.slice(0, 1) + '*';
@@ -56,8 +69,7 @@ async function rainbet(env, { start, lastDay }, limit) {
 }
 
 async function standings(env) {
-  const now = new Date();
-  const p = monthOf(now.getUTCFullYear(), now.getUTCMonth());
+  const p = currentBoard(new Date());
   return {
     period_start: p.start.toISOString(),
     period_end: p.end.toISOString(),
@@ -69,11 +81,15 @@ async function standings(env) {
 
 async function history(env) {
   const now = new Date();
-  const months = await Promise.all([1, 2, 3].map(async (back) => {
-    const p = monthOf(now.getUTCFullYear(), now.getUTCMonth() - back);
+  const cur = currentBoard(now);
+  const firstMonth = Date.UTC(FIRST_BOARD.y, FIRST_BOARD.m, 1);
+  const boards = [1, 2, 3]
+    .map((back) => boardFor(cur.lastDay.getUTCFullYear(), cur.lastDay.getUTCMonth() - back))
+    .filter((p) => p.lastDay >= firstMonth); // no boards before launch
+  const months = await Promise.all(boards.map(async (p) => {
     const top = await rainbet(env, p, PRIZES.length);
     return {
-      label: `${MONTHS[p.start.getUTCMonth()]} ${p.start.getUTCFullYear()}`,
+      label: `${MONTHS[p.lastDay.getUTCMonth()]} ${p.lastDay.getUTCFullYear()}`,
       start: ymd(p.start),
       winners: top.map((w, i) => ({ ...w, prize: PRIZES[i] })),
     };
@@ -119,7 +135,7 @@ const json = (text, status, cache) => new Response(text, {
 // Returns { text, res } for a JSON endpoint, from the edge cache when fresh.
 async function cachedJson(origin, path, ttl, ctx, make) {
   const cache = caches.default;
-  const key = new Request(origin + path);
+  const key = new Request(`${origin}${path}?v=${CACHE_VERSION}`);
   const hit = await cache.match(key);
   if (hit) return { text: await hit.clone().text(), res: hit };
   let text;
